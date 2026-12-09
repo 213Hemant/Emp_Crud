@@ -22,7 +22,7 @@ app.add_middleware(
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FRONTEND_FILE = os.path.join(BASE_DIR, "employee_management_frontend.html")
+FRONTEND_FILE = os.path.join(BASE_DIR, "index.html")
 
 app.mount("/static", StaticFiles(directory=BASE_DIR), name="static")
 

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Management System | TiDB</title>
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="toast"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div>
+        <h1>Employee Management Dashboard</h1>
+        <p>Connected to TiDB Cloud &bull; FastAPI CRUD Interface</p>
+      </div>
+      <div class="api-box">
+        <label for="baseUrl">API URL:</label>
+        <input id="baseUrl" type="text" />
+      </div>
+    </header>
+
+    <!-- Live Employee Directory (GET /employees) -->
+    <section class="directory-card">
+      <div class="directory-header">
+        <div class="title-group">
+          <h2>Employee Directory</h2>
+          <span class="badge" id="empCount">0 Employees</span>
+        </div>
+        <div class="directory-controls">
+          <input
+            type="text"
+            id="quickFilter"
+            class="search-input"
+            placeholder="Filter by ID, name, email, dept..."
+            oninput="filterTable()"
+          />
+          <button class="btn-outline" onclick="loadAllEmployees()">Refresh List</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Salary</th>
+              <th>Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTableBody">
+            <tr>
+              <td colspan="7" class="table-status">Loading employees...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CRUD Action Cards -->
+    <div class="grid">
+      <!-- 1. Add Employee (POST /employees) -->
+      <div class="card">
+        <div>
+          <h3>Add New Employee</h3>
+          <p class="sub">POST /employees</p>
+          <input id="addId" type="number" placeholder="Employee ID (e.g. 6)" required />
+          <div class="form-row">
+            <input id="addFirst" type="text" maxlength="10" placeholder="First Name (max 10)" required />
+            <input id="addLast" type="text" maxlength="10" placeholder="Last Name (max 10)" required />
+          </div>
+          <input id="addEmail" type="email" maxlength="20" placeholder="Email (max 20 chars)" required />
+          <div class="form-row">
+            <input id="addDept" type="text" maxlength="20" placeholder="Department" />
+            <input id="addSalary" type="number" step="0.01" placeholder="Salary" required />
+          </div>
+        </div>
+        <button onclick="createEmployee()">Add Employee</button>
+      </div>
+
+      <!-- 2. Full Update Employee (PUT /employees/{emp_id}) -->
+      <div class="card">
+        <div>
+          <h3>Update Employee Details</h3>
+          <p class="sub">PUT /employees/{emp_id} (Click "Edit" in table to auto-fill)</p>
+          <input id="updId" type="number" placeholder="Employee ID to Update" required />
+          <div class="form-row">
+            <input id="updFirst" type="text" maxlength="10" placeholder="First Name (max 10)" required />
+            <input id="updLast" type="text" maxlength="10" placeholder="Last Name (max 10)" required />
+          </div>
+          <input id="updEmail" type="email" maxlength="20" placeholder="Email (max 20 chars)" required />
+          <div class="form-row">
+            <input id="updDept" type="text" maxlength="20" placeholder="Department" />
+            <input id="updSalary" type="number" step="0.01" placeholder="Salary" required />
+          </div>
+        </div>
+        <button onclick="updateEmployee()">Save Changes</button>
+      </div>
+
+      <!-- 3. Patch Salary (PATCH /employees/{emp_id}/salary) -->
+      <div class="card">
+        <div>
+          <h3>Update Salary Only</h3>
+          <p class="sub">PATCH /employees/{emp_id}/salary</p>
+          <input id="patchId" type="number" placeholder="Employee ID" required />
+          <input id="patchSalary" type="number" step="0.01" placeholder="New Salary Amount" required />
+        </div>
+        <button class="btn-warn" onclick="patchSalary()">Update Salary</button>
+      </div>
+
+      <!-- 4. Lookup or Delete by ID -->
+      <div class="card">
+        <div>
+          <h3>Lookup or Delete by ID</h3>
+          <p class="sub">GET or DELETE /employees/{emp_id}</p>
+          <input id="lookupId" type="number" placeholder="Enter Employee ID" />
+          <div class="btn-group">
+            <button class="flex-1" onclick="getSingleEmployee()">Fetch Details</button>
+            <button class="flex-1 btn-danger" onclick="deleteById()">Delete</button>
+          </div>
+          <div id="lookupResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
