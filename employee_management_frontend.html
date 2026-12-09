@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Management System</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: #f4f7fb;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1400px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #1e3a8a;
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #fff;
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+    }
+    .card h3 {
+      margin-bottom: 12px;
+      color: #2563eb;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    #result {
+      margin-top: 20px;
+      background: #ffffff;
+      color: #111827;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+      overflow: auto;
+      min-height: 150px;
+    }
+    .baseurl {
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+    }
+    th {
+      background: #2563eb;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Employee Management Dashboard</h1>
+
+    <div class="baseurl">
+      <label>FastAPI Base URL</label>
+      <input id="baseUrl" value="http://127.0.0.1:8000" />
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Get All Employees</h3>
+        <button onclick="api('/employees')">Fetch</button>
+      </div>
+      <div class="card">
+        <h3>Get Employee By ID</h3>
+        <input id="getId" placeholder="Employee ID">
+        <button onclick="api('/employees/' + val('getId'))">Fetch</button>
+      </div>
+      <div class="card">
+        <h3>Search Employee</h3>
+        <input id="searchName" placeholder="Name">
+        <button onclick="api('/employees/search/' + val('searchName'))">Search</button>
+      </div>
+      <div class="card">
+        <h3>Department</h3>
+        <input id="dept" placeholder="IT">
+        <button onclick="api('/employees/department/' + val('dept'))">Search</button>
+      </div>
+      <div class="card">
+        <h3>Salary Above</h3>
+        <input id="salaryAbove" placeholder="70000">
+        <button onclick="api('/employees/salary-above/' + val('salaryAbove'))">Fetch</button>
+      </div>
+      <div class="card">
+        <h3>Employee Count</h3>
+        <button onclick="api('/employees/count')">Count</button>
+      </div>
+      <div class="card">
+        <h3>Highest Salary</h3>
+        <button onclick="api('/employees/highest-salary')">Fetch</button>
+      </div>
+      <div class="card">
+        <h3>Lowest Salary</h3>
+        <button onclick="api('/employees/lowest-salary')">Fetch</button>
+      </div>
+      <div class="card">
+        <h3>Add Employee</h3>
+        <input id="name" placeholder="Name">
+        <input id="department" placeholder="Department">
+        <input id="salary" placeholder="Salary">
+        <button onclick="addEmployee()">Add</button>
+      </div>
+      <div class="card">
+        <h3>Add Sample Employee</h3>
+        <button onclick="api('/employees/sample', 'POST')">Add Sample</button>
+      </div>
+      <div class="card">
+        <h3>Update Employee</h3>
+        <input id="uid" placeholder="ID">
+        <input id="uname" placeholder="Name">
+        <input id="udept" placeholder="Department">
+        <input id="usalary" placeholder="Salary">
+        <button onclick="updateEmployee()">Update</button>
+      </div>
+      <div class="card">
+        <h3>Update Salary</h3>
+        <input id="sid" placeholder="ID">
+        <input id="newsalary" placeholder="Salary">
+        <button onclick="updateSalary()">Update</button>
+      </div>
+      <div class="card">
+        <h3>Update Department</h3>
+        <input id="did" placeholder="ID">
+        <input id="newdept" placeholder="Department">
+        <button onclick="updateDept()">Update</button>
+      </div>
+      <div class="card">
+        <h3>Delete Employee</h3>
+        <input id="delid" placeholder="ID">
+        <button onclick="api('/employees/' + val('delid'), 'DELETE')">Delete</button>
+      </div>
+      <div class="card">
+        <h3>Delete All Employees</h3>
+        <button onclick="api('/employees', 'DELETE')">Delete All</button>
+      </div>
+    </div>
+
+    <div id="result">API responses will appear here...</div>
+  </div>
+
+  <script>
+    const val = id => document.getElementById(id).value;
+    const base = () => document.getElementById('baseUrl').value;
+
+    async function api(endpoint, method = 'GET', body = null) {
+      try {
+        let res = await fetch(base() + endpoint, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : null
+        });
+        let data = await res.json();
+        renderResult(data);
+      } catch (e) {
+        document.getElementById('result').textContent = 'Error: ' + e.message;
+      }
+    }
+
+    function addEmployee() {
+      api('/employees', 'POST', {
+        emp_name: val('name'),
+        department: val('department'),
+        salary: Number(val('salary'))
+      });
+    }
+
+    function updateEmployee() {
+      api('/employees/' + val('uid'), 'PUT', {
+        emp_name: val('uname'),
+        department: val('udept'),
+        salary: Number(val('usalary'))
+      });
+    }
+
+    function updateSalary() {
+      api('/employees/salary/' + val('sid'), 'PUT', {
+        salary: Number(val('newsalary'))
+      });
+    }
+
+    function updateDept() {
+      api('/employees/department/' + val('did'), 'PUT', {
+        department: val('newdept')
+      });
+    }
+
+    function renderResult(data) {
+      const container = document.getElementById('result');
+
+      if (Array.isArray(data)) {
+        if (data.length === 0) {
+          container.textContent = 'No records found.';
+          return;
+        }
+        let keys = Object.keys(data[0]);
+        let table = '<table><thead><tr>';
+        keys.forEach(k => table += `<th>${k}</th>`);
+        table += '</tr></thead><tbody>';
+        data.forEach(row => {
+          table += '<tr>';
+          keys.forEach(k => table += `<td>${row[k]}</td>`);
+          table += '</tr>';
+        });
+        table += '</tbody></table>';
+        container.innerHTML = table;
+      } else if (data !== null && typeof data === 'object') {
+        let table = '<table>';
+        Object.entries(data).forEach(([k, v]) => {
+          const displayVal = (typeof v === 'object' && v !== null) ? JSON.stringify(v) : v;
+          table += `<tr><th>${k}</th><td>${displayVal}</td></tr>`;
+        });
+        table += '</table>';
+        container.innerHTML = table;
+      } else {
+        container.textContent = data;
+      }
+    }
+  </script>
+</body>
+</html>

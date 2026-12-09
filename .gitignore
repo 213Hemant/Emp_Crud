@@ -1,0 +1,6 @@
+.env
+__pycache__/
+chat.py
+list_db.py
+main.py
+employee.db
