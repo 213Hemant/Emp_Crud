@@ -131,6 +131,39 @@
     </div>
   </div>
 
+  <!-- Intelligent HR Bot Interface -->
+  <div class="chatbot-container">
+    <button class="chatbot-toggle-btn" id="chatToggleBtn" onclick="toggleChat()">
+      💬 Ask Assistant
+    </button>
+    
+    <div class="chatbot-window" id="chatWindow" style="display: none;">
+      <div class="chat-header">
+        <div>
+          <h4>AI HR Analytics Bot</h4>
+          <span class="online-indicator">Online</span>
+        </div>
+        <button class="close-btn" onclick="toggleChat()">&times;</button>
+      </div>
+      
+      <div class="chat-messages" id="chatMessages">
+        <div class="message bot-msg">
+          Hello! I'm your AI assistant. Ask me anything about employee salaries, departments, or overall analytics.
+        </div>
+      </div>
+
+      <div class="chat-suggestions">
+        <button class="suggestion-chip" onclick="sendQuickPrompt('Who has the highest salary?')">💰 Highest Salary</button>
+        <button class="suggestion-chip" onclick="sendQuickPrompt('Provide a breakdown of departments.')">📊 Dept Breakdown</button>
+      </div>
+      
+      <form class="chat-input-area" id="chatForm" onsubmit="submitChatMessage(event)">
+        <input type="text" id="chatInput" placeholder="Type your question..." required autocomplete="off"/>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
   <script src="/static/script.js"></script>
 </body>
 </html>

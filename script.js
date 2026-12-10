@@ -207,5 +207,65 @@ function deleteById() {
   confirmDelete(id);
 }
 
+// =====================================================
+// FLOATING CHATBOT CONTROLLER LOGIC
+// =====================================================
+function toggleChat() {
+  const chatWindow = document.getElementById('chatWindow');
+  const toggleBtn = document.getElementById('chatToggleBtn');
+  
+  if (chatWindow.style.display === 'none') {
+    chatWindow.style.display = 'flex';
+    toggleBtn.style.display = 'none';
+    document.getElementById('chatInput').focus();
+  } else {
+    chatWindow.style.display = 'none';
+    toggleBtn.style.display = 'block';
+  }
+}
+
+function appendMessage(text, className) {
+  const chatMessages = document.getElementById('chatMessages');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `message ${className}`;
+  msgDiv.textContent = text;
+  chatMessages.appendChild(msgDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll
+  return msgDiv;
+}
+
+async function handleChatSubmission(messageText) {
+  if (!messageText) return;
+
+  // Render user bubble
+  appendMessage(messageText, 'user-msg');
+
+  // Create temporary loading state bubble for the bot
+  const loadingBubble = appendMessage('Thinking...', 'bot-msg');
+
+  try {
+    const data = await apiRequest('/chat', 'POST', { message: messageText });
+    loadingBubble.textContent = data.response;
+  } catch (err) {
+    loadingBubble.textContent = `⚠️ Error: ${err.message}`;
+    loadingBubble.style.color = 'var(--danger)';
+  }
+}
+
+function submitChatMessage(event) {
+  event.preventDefault();
+  const inputEl = document.getElementById('chatInput');
+  const query = inputEl.value.trim();
+  if (!query) return;
+  
+  inputEl.value = '';
+  handleChatSubmission(query);
+}
+
+function sendQuickPrompt(promptText) {
+  handleChatSubmission(promptText);
+}
+
 // Load data on page startup
 loadAllEmployees();
+
